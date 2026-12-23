@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#10233f">
+<meta name="description" content="PCIS — PLN Customer Information System. Prototipe direktori pelanggan berbasis browser.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/pcis-192.png">
+<link rel="apple-touch-icon" href="./icons/pcis-192.png">
+<title>PCIS — PLN Customer Information System</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#10233f;--navy2:#17365d;--blue:#1769aa;--cyan:#dff3ff;--bg:#f3f6fa;--card:#fff;--text:#1b2a3a;--muted:#64748b;--line:#e4eaf1;--green:#16845b;--orange:#b96b12;--shadow:0 8px 24px rgba(16,35,63,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--text)}
+.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #0b1d3430}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:18px}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:#b9cbe0;font-size:11px;letter-spacing:1.1px}.top-right{font-size:12px;color:#d8e5f3}
+.layout{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh - 68px)}aside{background:#fff;border-right:1px solid var(--line);padding:22px 14px}.nav-label{font-size:10px;color:#8a98a9;font-weight:700;letter-spacing:1.2px;padding:8px 12px}.nav-item{padding:11px 12px;border-radius:9px;color:#40536a;font-size:13px;margin:3px 0}.nav-item.active{background:#eaf4fc;color:#145b94;font-weight:700}.nav-item span{display:inline-block;width:24px}.side-note{margin:24px 6px 0;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:11px;line-height:1.55}
+main{padding:26px 30px 40px;max-width:1600px;width:100%;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:1.4px}.page-head h1{font-size:25px;margin:6px 0 5px;color:var(--navy)}.page-head p{margin:0;color:var(--muted);font-size:13px}.status{background:#e8f6ef;color:#14764f;padding:8px 12px;border-radius:30px;font-size:11px;font-weight:700;white-space:nowrap}
+.notice{background:#fff8e9;border:1px solid #f1dfb7;border-radius:12px;padding:12px 15px;font-size:12px;line-height:1.55;color:#76521c;margin-bottom:18px}.notice b{color:#5b3d0e}
+.upload-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.section-head h2{font-size:14px;margin:0;color:var(--navy)}.section-head small{font-size:11px;color:var(--muted)}
+.upload-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.filebox{flex:1;min-width:240px;border:1.5px dashed #9bb8d2;border-radius:10px;padding:14px 16px;background:#f8fbfe;display:flex;align-items:center;gap:12px}.filebox input{max-width:100%;font-size:12px}.filebox strong{font-size:12px;display:block}.filebox small{font-size:11px;color:var(--muted)}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf3f8;color:#27435f}.primary:disabled{opacity:.5;cursor:not-allowed}
+.progress{height:6px;background:#e9eff5;border-radius:10px;overflow:hidden;margin-top:12px;display:none}.progress>div{height:100%;width:0;background:#2d8bca;transition:width .2s}.msg{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat .value{font-size:24px;font-weight:800;color:var(--navy);margin:7px 0 3px}.stat .sub{font-size:10px;color:#8794a4}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.filters{padding:16px;border-bottom:1px solid var(--line)}.filters-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.filters h2{font-size:14px;margin:0;color:var(--navy)}.filter-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}.field label{display:block;font-size:10px;color:var(--muted);font-weight:700;margin:0 0 5px}.field input,.field select{width:100%;height:37px;border:1px solid #d9e2ec;border-radius:8px;padding:0 10px;background:#fff;color:var(--text);font-size:12px;outline:none}.field input:focus,.field select:focus{border-color:#5c9bc9;box-shadow:0 0 0 3px #dff0fc}
+.table-meta{padding:11px 16px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.table-wrap{overflow:auto;max-height:520px}table{border-collapse:collapse;width:100%;min-width:900px}th{position:sticky;top:0;background:#f5f8fb;color:#52657b;font-size:10px;letter-spacing:.4px;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);z-index:1}td{font-size:11px;padding:11px 12px;border-bottom:1px solid #edf1f5;vertical-align:middle}tbody tr:hover{background:#f7fbff;cursor:pointer}.id{font-weight:800;color:#145b94;font-variant-numeric:tabular-nums}.pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#eaf6ef;color:#16744e;font-size:9px;font-weight:800}.muted{color:var(--muted)}.empty{padding:42px 16px;text-align:center;color:var(--muted);font-size:12px}.pagination{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px}.pagination button{padding:7px 10px}.pagination button:disabled{opacity:.35;cursor:not-allowed}
+footer{font-size:10px;color:#8794a4;text-align:center;margin:18px 0 0}
+.modal-back{display:none;position:fixed;inset:0;background:#0b1b2e88;z-index:10;align-items:center;justify-content:center;padding:18px}.modal{width:min(760px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 20px 70px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line)}.modal-head h3{margin:0;color:var(--navy);font-size:15px}.close{background:#edf2f7;color:#45576b;font-size:18px;padding:4px 10px}.detail-grid{padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.detail{border-bottom:1px solid #edf1f5;padding-bottom:8px;min-width:0}.detail label{display:block;color:#8290a0;font-size:10px;margin-bottom:4px}.detail div{font-size:12px;overflow-wrap:anywhere}.maplink{color:#1769aa;text-decoration:none;font-weight:700}
+@media(max-width:950px){.layout{grid-template-columns:1fr}aside{display:none}main{padding:20px 14px}.stats{grid-template-columns:repeat(2,1fr)}.filter-grid{grid-template-columns:1fr 1fr}.topbar{padding:0 15px}}
+@media(max-width:560px){.page-head{display:block}.status{display:inline-block;margin-top:12px}.stats{gap:8px}.stat{padding:12px}.stat .value{font-size:20px}.filter-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.top-right{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">P</div><div><strong>PCIS</strong><small>PLN CUSTOMER INFORMATION SYSTEM</small></div></div>
+  <div class="top-right">PROTOTIPE LOKAL · FASE 1</div>
+</header>
+<div class="layout">
+<aside>
+  <div class="nav-label">MENU UTAMA</div>
+  <div class="nav-item active"><span>▦</span>Dashboard Pelanggan</div>
+  <div class="nav-item"><span>⌕</span>Pencarian Pelanggan</div>
+  <div class="nav-item"><span>⌖</span>Lokasi Pelanggan</div>
+  <div class="nav-label" style="margin-top:20px">PENGELOLAAN DATA</div>
+  <div class="nav-item"><span>⇧</span>Impor Master Excel</div>
+  <div class="nav-item"><span>▤</span>Data Master</div>
+  <div class="side-note"><b>Mode prototipe</b><br>Data Excel diproses di browser perangkat ini. File tidak dikirim ke server dan tidak disimpan permanen oleh aplikasi.</div>
+</aside>
+<main>
+  <div class="page-head">
+    <div><div class="eyebrow">CUSTOMER DATA MANAGEMENT</div><h1>Dashboard Pelanggan</h1><p>Pusat informasi dan pencarian data pelanggan distribusi.</p></div>
+    <div class="status" id="statusBadge">● Menunggu data Excel</div>
+  </div>
+  <div class="notice"><b>Perhatian keamanan:</b> prototipe ini berjalan lokal di browser dan tidak memiliki login maupun kontrol hak akses server. Gunakan hanya pada perangkat dan lingkungan yang telah disetujui PLN. Jangan unggah atau membagikan file HTML ini bersama data pelanggan aktual.</div>
+  <section class="upload-card">
+    <div class="section-head"><h2>Impor database pelanggan</h2><small>Format .xlsx · Sheet: Monitoring_DIL_Detail</small></div>
+    <div class="upload-row">
+      <div class="filebox"><div style="font-size:23px">▣</div><div style="flex:1"><strong>Pilih file Excel sumber</strong><small>Data dibaca langsung di browser; tidak dikirim ke internet.</small><br><input id="fileInput" type="file" accept=".xlsx,.xls"></div></div>
+      <button class="primary" id="loadBtn" disabled>Proses file Excel</button>
+      <button class="secondary" id="clearBtn">Kosongkan data</button>
+    </div>
+    <div class="progress" id="progress"><div id="progressBar"></div></div><div class="msg" id="message">Pilih file Excel untuk memulai.</div>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="label">TOTAL PELANGGAN</div><div class="value" id="totalStat">—</div><div class="sub">Baris pelanggan terbaca</div></div>
+    <div class="stat"><div class="label">STATUS AKTIF</div><div class="value" id="activeStat">—</div><div class="sub">Status AKTIF pada file</div></div>
+    <div class="stat"><div class="label">IDPEL VALID</div><div class="value" id="validStat">—</div><div class="sub">Terdiri dari 12 digit</div></div>
+    <div class="stat"><div class="label">KOORDINAT TERBACA</div><div class="value" id="coordStat">—</div><div class="sub">Koordinat dalam rentang geografis</div></div>
+  </section>
+  <section class="panel">
+    <div class="filters">
+      <div class="filters-top"><h2>Direktori pelanggan</h2><button class="secondary" id="exportBtn" disabled>Ekspor hasil CSV</button></div>
+      <div class="filter-grid">
+        <div class="field"><label>PENCARIAN CEPAT</label><input id="search" placeholder="IDPEL, nama, alamat, nomor kWh..." disabled></div>
+        <div class="field"><label>TARIF</label><select id="tariff" disabled><option value="">Semua tarif</option></select></div>
+        <div class="field"><label>DAYA</label><select id="power" disabled><option value="">Semua daya</option></select></div>
+        <div class="field"><label>KECAMATAN</label><select id="district" disabled><option value="">Semua kecamatan</option></select></div>
+      </div>
+    </div>
+    <div class="table-meta"><span id="resultCount">Belum ada data yang dimuat.</span><span>Klik baris untuk melihat detail</span></div>
+    <div class="table-wrap"><table><thead><tr><th>IDPEL</th><th>NAMA</th><th>ALAMAT</th><th>TARIF</th><th>DAYA (VA)</th><th>KECAMATAN</th><th>STATUS</th><th>LOKASI</th></tr></thead><tbody id="tableBody"><tr><td colspan="8"><div class="empty">Silakan impor file Excel pelanggan untuk menampilkan direktori.</div></td></tr></tbody></table></div>
+    <div class="pagination"><span id="pageInfo" class="muted">Halaman 0 dari 0</span><button class="secondary" id="prevBtn" disabled>‹ Sebelumnya</button><button class="secondary" id="nextBtn" disabled>Berikutnya ›</button></div>
+  </section>
+  <footer>PCIS · PLN Customer Information System · Prototipe HTML lokal — bukan aplikasi produksi.</footer>
+</main>
+</div>
+<div class="modal-back" id="modal"><div class="modal"><div class="modal-head"><h3>Detail pelanggan</h3><button class="close" id="closeModal">×</button></div><div class="detail-grid" id="detailGrid"></div></div></div>
+<script>
+const EXPECTED_SHEET='Monitoring_DIL_Detail';
+const COLUMNS=['NO','UNITUP','IDPEL','NAMA','NO HP','ALAMAT','KABUPATEN KOTA','KECAMATAN','KELURAHAN DESA','TARIF','DAYA','TGLNYALA','KOGOL','KDDK','FAKMKWH','KDPT','KDPT 2','AKTIFASI','MEREKKWH','THTERAKWH','NOMORKWH','KOORDINAT','KEPERLUAN','KDPEMBMETER'];
+const $=id=>document.getElementById(id);
+let rows=[],filtered=[],page=1,pageSize=50,headers=[],idx={};
+const fmt=n=>Number(n||0).toLocaleString('id-ID');
+function setMsg(t){$('message').textContent=t}
+function norm(v){return String(v??'').trim()}
+function coordinate(raw){
+  if(!raw)return null;
+  const m=String(raw).replace(/[;]/g,',').match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+  if(!m)return null;
+  let a=Number(m[1]),b=Number(m[2]);
+  if(Math.abs(a)>90 && Math.abs(a)<=180 && Math.abs(b)<=90)[a,b]=[b,a];
+  if(Math.abs(a)<=90&&Math.abs(b)<=180)return {lat:a,lon:b};
+  return null;
+}
+function setProgress(p){$('progress').style.display='block';$('progressBar').style.width=p+'%'}
+function colIndex(name){return headers.findIndex(h=>norm(h).toUpperCase()===name)}
+function val(row,name){const i=idx[name];return i==null?'':norm(row[i])}
+function optionFill(id,values,label){
+ const el=$(id),old=el.value;el.innerHTML=`<option value="">${label}</option>`;
+ [...values].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b),'id')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)});
+ if([...el.options].some(o=>o.value===old))el.value=old;
+}
+$('fileInput').addEventListener('change',()=>{$('loadBtn').disabled=!$('fileInput').files.length;setMsg($('fileInput').files[0]?.name||'Pilih file Excel untuk memulai.')});
+$('loadBtn').addEventListener('click',async()=>{
+ const file=$('fileInput').files[0];if(!file)return;
+ if(typeof XLSX==='undefined'){setMsg('Library pembaca Excel tidak termuat. Periksa koneksi internet lalu muat ulang halaman.');return}
+ $('loadBtn').disabled=true;setMsg('Membaca file Excel…');setProgress(8);
+ try{
+  const buf=await file.arrayBuffer();setProgress(25);
+  const wb=XLSX.read(buf,{type:'array',cellDates:false,dense:true});
+  const ws=wb.Sheets[EXPECTED_SHEET];if(!ws)throw new Error('Sheet "'+EXPECTED_SHEET+'" tidak ditemukan. Sheet yang tersedia: '+wb.SheetNames.join(', '));
+  const matrix=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});if(!matrix.length)throw new Error('Sheet Excel kosong.');
+  headers=matrix[0].map(norm);idx={};COLUMNS.forEach(c=>idx[c]=colIndex(c));
+  const missing=COLUMNS.filter(c=>idx[c]<0);if(missing.length)throw new Error('Kolom wajib tidak ditemukan: '+missing.join(', '));
+  setProgress(45);rows=[];
+  for(let i=1;i<matrix.length;i++){
+   const r=matrix[i];if(!r||!norm(r[idx.IDPEL]))continue;
+   const obj={};COLUMNS.forEach(c=>obj[c]=norm(r[idx[c]]));
+   const c=coordinate(obj.KOORDINAT);obj._lat=c?c.lat:null;obj._lon=c?c.lon:null;
+   rows.push(obj);
+   if(i%12000===0){setProgress(45+Math.round(i/matrix.length*45));await new Promise(resolve=>setTimeout(resolve,0))}
+  }
+  setProgress(100);filtered=rows;page=1;populateFilters();updateStats();enableFilters();render();
+  $('statusBadge').textContent='● Data berhasil dimuat';$('statusBadge').style.background='#e8f6ef';$('statusBadge').style.color='#14764f';
+  setMsg(`${file.name} berhasil dibaca. ${fmt(rows.length)} baris pelanggan dimuat di memori browser.`);
+ }catch(e){rows=[];filtered=[];render();setMsg('Gagal memproses: '+e.message);$('statusBadge').textContent='● Impor gagal';$('statusBadge').style.background='#fff1ed';$('statusBadge').style.color='#b3422a'}
+ finally{$('loadBtn').disabled=false;setTimeout(()=>$('progress').style.display='none',900)}
+});
+function populateFilters(){
+ optionFill('tariff',new Set(rows.map(r=>r.TARIF)),'Semua tarif');
+ optionFill('power',new Set(rows.map(r=>r.DAYA)),'Semua daya');
+ optionFill('district',new Set(rows.map(r=>r.KECAMATAN)),'Semua kecamatan');
+}
+function enableFilters(){['search','tariff','power','district','exportBtn'].forEach(id=>$(id).disabled=false)}
+function updateStats(){
+ $('totalStat').textContent=fmt(rows.length);
+ $('activeStat').textContent=fmt(rows.filter(r=>r.AKTIFASI.toUpperCase()==='AKTIF').length);
+ $('validStat').textContent=fmt(rows.filter(r=>/^\d{12}$/.test(r.IDPEL)).length);
+ $('coordStat').textContent=fmt(rows.filter(r=>r._lat!==null).length);
+}
+function applyFilters(){
+ const q=$('search').value.trim().toLowerCase(),t=$('tariff').value,p=$('power').value,d=$('district').value;
+ filtered=rows.filter(r=>(!q||[r.IDPEL,r.NAMA,r.ALAMAT,r.NOMORKWH,r['NO HP']].some(v=>v.toLowerCase().includes(q)))&&(!t||r.TARIF===t)&&(!p||r.DAYA===p)&&(!d||r.KECAMATAN===d));
+ page=1;render();
+}
+let timer;
+$('search').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(applyFilters,180)});
+['tariff','power','district'].forEach(id=>$(id).addEventListener('change',applyFilters));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const start=(page-1)*pageSize,part=filtered.slice(start,start+pageSize);
+ $('resultCount').textContent=`Menampilkan ${fmt(filtered.length?start+1:0)}–${fmt(Math.min(start+pageSize,filtered.length))} dari ${fmt(filtered.length)} hasil`;
+ $('pageInfo').textContent=`Halaman ${filtered.length? page:0} dari ${Math.max(1,Math.ceil(filtered.length/pageSize))}`;
+ $('prevBtn').disabled=page<=1;$('nextBtn').disabled=page>=Math.ceil(filtered.length/pageSize)||!filtered.length;
+ $('tableBody').innerHTML=part.length?part.map((r,i)=>`<tr data-index="${start+i}"><td class="id">${esc(r.IDPEL)}</td><td><b>${esc(r.NAMA||'—')}</b></td><td>${esc(r.ALAMAT||'—')}</td><td>${esc(r.TARIF||'—')}</td><td>${esc(r.DAYA||'—')}</td><td>${esc(r.KECAMATAN||'—')}</td><td><span class="pill">${esc(r.AKTIFASI||'—')}</span></td><td>${r._lat!==null?'<span style="color:#16845b;font-weight:700">● Ada</span>':'<span class="muted">—</span>'}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty">${rows.length?'Tidak ada pelanggan yang cocok dengan filter.':'Belum ada data yang dimuat.'}</div></td></tr>`;
+}
+$('tableBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-index]');if(tr)showDetail(filtered[Number(tr.dataset.index)])});
+$('prevBtn').addEventListener('click',()=>{if(page>1){page--;render()}});
+$('nextBtn').addEventListener('click',()=>{if(page<Math.ceil(filtered.length/pageSize)){page++;render()}});
+function showDetail(r){
+ const fields=[['IDPEL',r.IDPEL],['Nama pelanggan',r.NAMA],['Nomor HP',r['NO HP']],['Alamat',r.ALAMAT],['Kabupaten/Kota',r['KABUPATEN KOTA']],['Kecamatan',r.KECAMATAN],['Kelurahan/Desa',r['KELURAHAN DESA']],['Tarif',r.TARIF],['Daya (VA)',r.DAYA],['Tanggal nyala',r.TGLNYALA],['Golongan',r.KOGOL],['Kode gardu (KDDK)',r.KDDK],['Faktor kali kWh',r.FAKMKWH],['Status',r.AKTIFASI],['Merek kWh meter',r.MEREKKWH],['Tahun tera kWh',r.THTERAKWH],['Nomor kWh meter',r.NOMORKWH],['Keperluan',r.KEPERLUAN],['Kode pemb meter',r.KDPEMBMETER],['Koordinat asli',r.KOORDINAT]];
+ $('detailGrid').innerHTML=fields.map(([k,v])=>`<div class="detail"><label>${esc(k)}</label><div>${esc(v||'—')}</div></div>`).join('')+(r._lat!==null?`<div class="detail"><label>Lokasi peta</label><div><a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r._lat},${r._lon}">Buka koordinat di Google Maps ↗</a></div></div>`:'');
+ $('modal').style.display='flex';
+}
+$('closeModal').addEventListener('click',()=>$('modal').style.display='none');
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').style.display='none'});
+$('clearBtn').addEventListener('click',()=>{
+ rows=[];filtered=[];headers=[];idx={};$('fileInput').value='';$('loadBtn').disabled=true;
+ ['search','tariff','power','district','exportBtn'].forEach(id=>$(id).disabled=true);
+ $('search').value='';['tariff','power','district'].forEach((id,i)=>$(id).innerHTML=`<option value="">${['Semua tarif','Semua daya','Semua kecamatan'][i]}</option>`);
+ ['totalStat','activeStat','validStat','coordStat'].forEach(id=>$(id).textContent='—');
+ $('statusBadge').textContent='● Menunggu data Excel';$('statusBadge').style.background='#e8f6ef';$('statusBadge').style.color='#14764f';
+ setMsg('Data di memori browser telah dikosongkan.');render();
+});
+$('exportBtn').addEventListener('click',()=>{
+ if(!filtered.length)return;
+ const cols=['IDPEL','NAMA','NO HP','ALAMAT','KABUPATEN KOTA','KECAMATAN','KELURAHAN DESA','TARIF','DAYA','TGLNYALA','KDDK','AKTIFASI','MEREKKWH','NOMORKWH','KOORDINAT'];
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\ufeff'+[cols.map(quote).join(';'),...filtered.map(r=>cols.map(c=>quote(r[c])).join(';'))].join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.href=url;a.download='PCIS_hasil_pencarian.csv';a.click();URL.revokeObjectURL(url);
+});
+</script>
+<div id="pwaInstallBar" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:99;background:#10233f;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 28px #0003;align-items:center;gap:12px;font:14px Inter,Segoe UI,Arial,sans-serif">
+  <div style="flex:1"><b>Pasang PCIS</b><div style="font-size:12px;opacity:.85;margin-top:3px">Tambahkan PCIS ke layar utama perangkat.</div></div>
+  <button id="pwaInstallButton" style="border:0;border-radius:9px;padding:9px 12px;background:#fff;color:#10233f;font-weight:700">Install</button>
+  <button id="pwaInstallClose" aria-label="Tutup" style="border:0;background:transparent;color:#fff;font-size:20px">×</button>
+</div>
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA service worker:', err)));
+  }
+  let installPrompt = null;
+  const bar = document.getElementById('pwaInstallBar');
+  const btn = document.getElementById('pwaInstallButton');
+  const close = document.getElementById('pwaInstallClose');
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault(); installPrompt = event; bar.style.display = 'flex';
+  });
+  btn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; bar.style.display = 'none';
+  });
+  close.addEventListener('click', () => bar.style.display = 'none');
+  window.addEventListener('appinstalled', () => { bar.style.display = 'none'; installPrompt = null; });
+})();
+</script>
+</body>
+</html>
